@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="da">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <h1>TaskFlow</h1>
+            <p>Dit personlige opgave-dashboard</p>
+        </header>
+
+        <section class="dashboard">
+
+            <div class="stat-card">
+                <h3>Alle opgaver</h3>
+                <strong>{{ total }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Aktive</h3>
+                <strong>{{ active }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Færdige</h3>
+                <strong>{{ completed }}</strong>
+            </div>
+
+            <div class="stat-card">
+                <h3>Høj prioritet</h3>
+                <strong>{{ high_priority }}</strong>
+            </div>
+
+        </section>
+
+        <section class="task-box">
+
+            <h2>Opret ny opgave</h2>
+
+            <form action="{{ url_for('add_task') }}" method="POST" class="add-form">
+
+                <input type="text" name="task" placeholder="Hvad skal du lave?" required>
+
+                <select name="priority">
+                    <option value="Lav">Lav prioritet</option>
+                    <option value="Mellem" selected>Mellem prioritet</option>
+                    <option value="Høj">Høj prioritet</option>
+                </select>
+
+                <input type="date" name="deadline">
+
+                <button type="submit">+ Tilføj opgave</button>
+
+            </form>
+
+            <h2>Mine opgaver</h2>
+
+            <form method="GET" action="{{ url_for('home') }}" class="filter-form">
+
+                <input type="text" name="search" placeholder="Søg efter opgave..." value="{{ search }}">
+
+                <select name="status">
+                    <option value="all" {% if status=='all' %}selected{% endif %}>Alle</option>
+                    <option value="active" {% if status=='active' %}selected{% endif %}>Aktive</option>
+                    <option value="completed" {% if status=='completed' %}selected{% endif %}>Færdige</option>
+                </select>
+
+                <select name="priority">
+                    <option value="all" {% if priority_filter=='all' %}selected{% endif %}>Alle prioriteter</option>
+                    <option value="Lav" {% if priority_filter=='Lav' %}selected{% endif %}>Lav</option>
+                    <option value="Mellem" {% if priority_filter=='Mellem' %}selected{% endif %}>Mellem</option>
+                    <option value="Høj" {% if priority_filter=='Høj' %}selected{% endif %}>Høj</option>
+                </select>
+
+                <button type="submit">Filtrer</button>
+
+            </form>
+
+            {% for message in get_flashed_messages() %}
+            <p class="success-message">{{ message }}</p>
+            {% endfor %}
+
+            {% for task in tasks %}
+
+            <div class="task">
+
+                <div class="task-info">
+
+                    <h3 class="{% if task.done %}completed{% endif %}">
+                        {{ task.text }}
+                    </h3>
+
+                    <div class="task-meta">
+
+                        <span class="priority priority-{{ task.priority|lower }}">
+                            {{ task.priority }}
+                        </span>
+
+                        {% if task.deadline %}
+                        <span class="deadline">
+                            📅 {{ task.deadline }}
+                        </span>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+                <div class="task-actions">
+
+                    <form action="{{ url_for('complete_task', task_id=task.id) }}" method="POST">
+                        <button type="submit">
+                            {% if task.done %}Fortryd{% else %}Færdig{% endif %}
+                        </button>
+                    </form>
+
+                    <a class="edit-btn" href="{{ url_for('edit_task', task_id=task.id) }}">
+                        Rediger
+                    </a>
+
+                    <form action="{{ url_for('delete_task', task_id=task.id) }}" method="POST">
+                        <button type="submit" class="delete-btn">Slet</button>
+                    </form>
+
+                </div>
+
+            </div>
+
+            {% else %}
+
+            <p>Ingen opgaver fundet.</p>
+
+            {% endfor %}
+
+        </section>
+
+    </div>
+
+</body>
+
+</html>

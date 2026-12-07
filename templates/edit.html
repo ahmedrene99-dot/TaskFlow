@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="da">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rediger opgave - TaskFlow</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+    <div class="container">
+
+        <section class="task-box">
+
+            <h1>Rediger opgave</h1>
+
+            <form method="POST" class="add-form">
+
+                <input type="text" name="task" value="{{ task.text }}" required>
+
+                <select name="priority">
+                    <option value="Lav" {% if task.priority=='Lav' %}selected{% endif %}>Lav prioritet</option>
+                    <option value="Mellem" {% if task.priority=='Mellem' %}selected{% endif %}>Mellem prioritet</option>
+                    <option value="Høj" {% if task.priority=='Høj' %}selected{% endif %}>Høj prioritet</option>
+                </select>
+
+                <input type="date" name="deadline" value="{{ task.deadline or '' }}">
+
+                <button type="submit">Gem ændringer</button>
+
+            </form>
+
+            <a href="{{ url_for('home') }}" class="edit-btn">
+                Tilbage til dashboard
+            </a>
+
+        </section>
+
+    </div>
+
+</body>
+
+</html>
